@@ -41,8 +41,16 @@ from forecasting_tools import (
     structure_output,
 )
 
+from forecaster_llm import ForecasterLlm
+
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
+
+# Cap on each forecaster call's output tokens (max_tokens). OpenRouter holds back
+# credit for a call's full max_tokens while it runs, and with no cap it assumes
+# 65,536 tokens a call. A call that reaches the cap is retried once without it.
+# Set to 0 to switch the cap off. See forecaster_llm.py.
+FORECASTER_MAX_TOKENS = 0
 
 
 class FallTemplateBot2026(ForecastBot):
@@ -769,11 +777,12 @@ if __name__ == "__main__":
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
         llms={
-            "default": GeneralLlm(
+            "default": ForecasterLlm(
                 model="openrouter/anthropic/claude-sonnet-5.5",
                 temperature=0.3,
                 timeout=160,
                 allowed_tries=2,
+                max_tokens=FORECASTER_MAX_TOKENS,
             ),
             "summarizer": GeneralLlm(
                 model="openrouter/anthropic/claude-haiku-5.5", temperature=0.3
