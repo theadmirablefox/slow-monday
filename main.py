@@ -50,8 +50,9 @@ logger = logging.getLogger(__name__)
 # credit for a call's full max_tokens while it runs, and with no cap it assumes
 # 65,536 tokens a call. A call that reaches the cap is retried once at the old
 # 65,536 limit. Set to 0 to switch the cap off. See forecaster_llm.py.
-# 8,000: three times the largest billed completion measured in a Test Bot run with
-# the live models (1,476 tokens, reasoning included) is 4,428, below the 8,000 floor.
+# 8,000: three times the largest billed completion in two Test Bot runs with the
+# live models (30 calls; 1,476 tokens, reasoning included) is 4,428, below the
+# 8,000 floor.
 FORECASTER_MAX_TOKENS = 8_000
 
 
